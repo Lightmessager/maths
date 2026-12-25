@@ -1,0 +1,288 @@
+% Compile with XeLaTeX (twice) or Tectonic. No external figures or bibliography.
+\documentclass[11pt,a4paper]{article}
+\usepackage[total={154mm,236mm},top=30mm,headheight=15pt,headsep=12pt,footskip=27pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,fancyhdr,xcolor}
+\definecolor{ink}{HTML}{16283C}
+\definecolor{accent}{HTML}{115D64}
+\definecolor{quiet}{HTML}{506174}
+\renewcommand{\baselinestretch}{1.105}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{2pt}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}
+\renewcommand{\arraystretch}{1.13}
+\renewcommand{\headrulewidth}{0.35pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{quiet}Triangular numbers far from squares}
+\fancyhead[R]{\small\color{quiet}A001952}
+\fancyfoot[L]{\small\color{quiet}Preprint \enspace$\cdot$\enspace 25 December 2026}
+\fancyfoot[R]{\small\color{ink}\thepage}
+\fancypagestyle{first}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\newcommand{\heading}[2]{\par\addvspace{13pt}\noindent
+  {\large\bfseries\color{ink}\textcolor{accent}{#1}\hspace{0.65em}#2}\par\nobreak\vspace{3pt}\noindent\ignorespaces}
+\newcommand{\claim}[1]{\par\addvspace{7pt}\noindent{\bfseries\color{accent}#1.}\enspace\ignorespaces}
+\newcommand{\proofstart}{\par\noindent\textit{Proof.}\enspace\ignorespaces}
+\newcommand{\done}{\unskip\nobreak\hfill\(\square\)\par}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\newcommand{\lean}[1]{{\small\texttt{#1}}}
+\newcommand{\norm}[2]{Q(#1,#2)}
+\newcommand{\refitem}[2]{\par\noindent\hangindent=1.9em\hangafter=1\makebox[1.9em][l]{[#1]}#2\par}
+\raggedbottom
+\begin{document}
+\thispagestyle{first}
+\noindent{\small\bfseries\color{accent}NUMBER THEORY\hfill INTEGER SEQUENCES}
+\par\vspace{10pt}
+\noindent{\fontsize{22}{26}\selectfont\bfseries\color{ink}Triangular numbers far from squares\par}
+\vspace{3pt}
+\noindent{\large\color{quiet}A distance criterion for the Beatty sequence of \(2+\sqrt{2}\)}\par
+\vspace{9pt}
+\noindent{\color{accent}\rule{\linewidth}{0.65pt}}\par
+\vspace{1pt}
+{\small\noindent\textbf{Abstract.}
+We prove an observation of Ralf Stephan on the distance from a triangular number
+to the nearest square. The distance exceeds half the index precisely when the
+index belongs to the Beatty sequence of \(2+\sqrt{2}\). An exact formula gives
+the distance to each bracketing square. We classify all cases of least excess by
+three Pell orbits and show that every excess value recurs infinitely often.
+Exactly two residue classes modulo \(16\) are absent. The accompanying Lean~4
+file verifies the results using integer arithmetic.\par}
+
+\heading{1}{The strict inequality}
+Let \(T_m=m(m+1)/2\) and let \(D(m)=\min_{k\ge0}|T_m-k^2|\), where \(k\)
+ranges over integers. Consider the two sequences
+\[
+ a_n=\fl{n\sqrt2},\qquad b_n=\fl{(2+\sqrt2)n}=2n+a_n.
+\]
+In 2013 Stephan proposed complementary inequalities in the OEIS [1, 2].
+Fried [3, Theorem 3] proved \(D(a_n)\le\fl{a_n/2}\).
+We prove the strict inequality in A001952~[1].
+
+\claim{Theorem 1}
+For \(n\ge1\), put \(t=a_n,\ m=b_n,\ k=n+t\) and \(d=2n^2-t^2\). Then
+\begin{equation}
+  2D(m)=m+\min\{d,\,2t+2-d\}.
+  \tag{1}
+\end{equation}
+In particular, \(D(b_n)>\fl{b_n/2}\).
+
+\proofstart
+Irrationality of \(\sqrt2\) gives \(t^2<2n^2<(t+1)^2\), so
+\(1\le d\le2t\). Expanding \(m=2n+t\) and \(k=n+t\) gives
+\[
+ m^2-2k^2=2n^2-t^2=d.
+\]
+It follows that
+\begin{align*}
+  2(T_m-k^2)&=m+d,\\
+  2\big((k+1)^2-T_m\big)&=m+2t+2-d.
+\end{align*}
+Both right sides exceed \(m\). Thus \(T_m\) lies strictly between the
+consecutive squares \(k^2\) and \((k+1)^2\). Taking the smaller distance
+proves (1) and the assertion.\done
+
+\claim{Example}
+For \(n=4\), we have \(t=5,\ m=13,\ k=9\) and \(d=7\).
+The number \(T_{13}=91\) is \(10\) above \(81\) and \(9\) below \(100\).
+Hence \(D(13)=9\), which exceeds \(\fl{13/2}\) by \(3\). For comparison,
+\(12=a_9\) and \(T_{12}=78\) is only \(3\) away from \(81\). The next
+section shows that this distinction detects membership in the two sequences.
+
+\newpage
+\heading{2}{Recovering the index}
+The inequality also determines which sequence contains the index.
+We give a direct inverse construction so the argument does not require
+the Beatty partition theorem.
+
+\claim{Theorem 2}
+For every integer \(m\ge0\),
+\begin{equation}
+ D(m)>\fl{m/2}\quad\Longleftrightarrow\quad
+ m=b_n\ \text{for some }n\ge1. \tag{2}
+\end{equation}
+More precisely, for each integer \(j\ge0\),
+\[
+ |T_m-j^2|\le\fl{m/2}\quad\Longleftrightarrow\quad m=a_j .
+\]
+
+\proofstart
+Since \(|T_m-j^2|\) is an integer, its upper bound is equivalent to
+\[
+ -m\le m^2+m-2j^2\le m
+ \quad\Longleftrightarrow\quad
+ m^2\le2j^2<(m+1)^2.
+\]
+The last condition says \(m=\fl{j\sqrt2}\), proving the pointwise claim.
+
+Now suppose \(D(m)>\fl{m/2}\). We have \(m>0\). Choose \(k\ge0\) with
+\(2k^2\le m^2<2(k+1)^2\). The interval \([m^2,(m+1)^2)\) contains no
+number of the form \(2j^2\) by the pointwise claim. Its upper endpoint cannot equal
+\(2(k+1)^2\), by irrationality. Consequently
+\[
+ 2k^2\le m^2,\qquad (m+1)^2<2(k+1)^2.
+\]
+These imply \(k<m\le2k\). Indeed, \(m>2k\) would give
+\(m+1\ge2(k+1)\). Put \(n=m-k>0\) and \(t=2k-m\ge0\). Then
+\[
+ 2n^2-t^2=m^2-2k^2\ge0,\qquad
+ 2n^2-(t+1)^2=(m+1)^2-2(k+1)^2<0.
+\]
+Thus \(t=a_n\), and \(m=2n+t=b_n\). Theorem 1 gives the other direction.\done
+
+\heading{3}{How much larger is the distance?}
+Write \(E(n)=D(b_n)-\fl{b_n/2}\) for \(n\ge1\), and set
+\(\norm{x}{y}=x^2-2y^2\). All variables in the following criterion are
+integers.
+
+\claim{Lemma 3}
+For \(r\ge0\),
+\begin{equation}
+ E(n)\le r\quad\Longleftrightarrow\quad
+ \text{there exists }x\ge1\text{ with }-2r\le\norm{x}{n}<2r. \tag{3}
+\end{equation}
+
+\proofstart
+With the notation of Theorem 1, integrality gives
+\[
+ E(n)=\left\lceil\frac{\min\{d,\,2t+2-d\}}{2}\right\rceil.
+\]
+Thus \(E(n)\le r\) means \(\min\{d,2t+2-d\}\le2r\).
+The two entries are \(-\norm{t}{n}\) and \(1+\norm{t+1}{n}\).
+Since \(Q(t,n)<0<Q(t+1,n)\), the first entry gives the lower endpoint
+and the second gives the strict upper endpoint in (3).
+Conversely \(Q(x,n)\) increases with positive \(x\), so any witness may
+be replaced by \(t\) if \(x\le t\), and by \(t+1\) otherwise.\done
+
+\newpage
+\heading{4}{A finite list of Pell orbits}
+Multiplying \(x+y\sqrt2\) by \(3+2\sqrt2\) induces the map
+\[
+ U(x,y)=(3x+4y,\,2x+3y),\qquad Q(U(x,y))=Q(x,y).
+\]
+Here and below \(Q\) applied to a pair means evaluation at its two coordinates.
+For fixed \(r\ge1\), call a positive integer pair \((x,y)\) a \emph{seed}
+if
+\begin{equation}
+ -2r\le Q(x,y)<2r,\qquad
+ 3x\le4y\ \text{ or }\ 3y\le2x. \tag{4}
+\end{equation}
+Let \(S_r\) be the set of seeds and write \(\pi_2(x,y)=y\).
+
+\claim{Theorem 4}
+Every seed satisfies \(y^2\le9r\) and \(x^2<20r\). Moreover,
+\begin{equation}
+ \{n\ge1:E(n)\le r\}
+ =\{\pi_2(U^i s):s\in S_r,\ i\ge0\}. \tag{5}
+\end{equation}
+For \(n\ge2r\) its representation on the right is unique.
+
+\proofstart
+If \(3x\le4y\), combine \(9x^2\le16y^2\) with \(x^2\ge2y^2-2r\)
+to obtain \(y^2\le9r\). If \(3y\le2x\), then
+\(9y^2\le4x^2<8y^2+8r\), so \(y^2<8r\).
+In either case \(x^2<2y^2+2r\le20r\).
+
+Take any positive pair in the band of (3). Unless it is a seed,
+\[
+ U^{-1}(x,y)=(3x-4y,\,3y-2x)
+\]
+has positive coordinates. Its second coordinate is less than \(y\)
+since \(3x>4y\) implies \(x>y\). Repeating this unique inverse step
+must reach a seed. Conversely every forward step preserves positivity
+and \(Q\). This proves (5) by Lemma 3 and also gives uniqueness for pairs.
+
+Finally, if \(y\ge2r\) then \(x^2\ge2y^2-2r\ge y^2\), so \(x\ge y\).
+Consecutive candidate squares are separated by at least \(2y+1>4r\).
+The band has width \(4r\) and hence contains at most one such square
+after translation by \(2y^2\). This proves uniqueness for indices.\done
+
+\claim{Corollary 5}
+The equality \(D(b_n)=\fl{b_n/2}+1\) holds precisely for the
+second coordinates of the following three orbits.
+\begin{center}
+\begin{tabular}{ccrrrrr}
+\toprule
+Seed & Norm & \(i=0\) & \(1\) & \(2\) & \(3\) & \(4\)\\
+\midrule
+\((1,1)\)&\(-1\)&1&5&29&169&985\\
+\((3,2)\)&\(1\)&2&12&70&408&2378\\
+\((4,3)\)&\(-2\)&3&17&99&577&3363\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent
+Indeed \(E(n)\ge1\). For \(r=1\), checking \(1\le x\le4\) and
+\(1\le y\le3\) in (4) leaves exactly the seeds shown. The second
+coordinates grow strictly, so the bound is attained infinitely often.\done
+
+\claim{Example}
+The step \(U(3,2)=(17,12)\) predicts equality at \(n=12\).
+Here \(b_{12}=40\), and \(T_{40}=820\) lies between \(28^2=784\) and
+\(29^2=841\). The smaller gap is \(21=\fl{40/2}+1\).
+
+\newpage
+\heading{5}{The possible values of the excess}
+The half-open interval in (3) expands by four integers at each step.
+Those four integers give an exact test for a particular excess value.
+
+\claim{Theorem 6}
+A positive integer \(e\) occurs as \(E(n)\) if and only if some positive
+integers \(x,y\) satisfy
+\begin{equation}
+ Q(x,y)\in\{-2e,\,1-2e,\,2e-2,\,2e-1\}. \tag{6}
+\end{equation}
+Every value that occurs does so at arbitrarily large indices.
+
+\proofstart
+If \(E(n)=e\), a witness for (3) with \(r=e\) cannot be a witness for
+\(r=e-1\). The set difference of the two bands gives (6).
+Conversely, iterate \(U\) on a pair satisfying (6). Its norm is unchanged
+and its second coordinate \(n\) grows without bound. Once \(n\ge2e\),
+Theorem 4's spacing argument gives only one possible first coordinate
+in the larger band. That coordinate misses the smaller band. Lemma 3
+therefore gives \(E(n)=e\) at every such step.\done
+
+\claim{Theorem 7}
+The residues of \(E(n)\) modulo \(16\) are all classes except
+\(6\) and \(11\). Each allowed class occurs infinitely often.
+
+\proofstart
+The square residues modulo \(32\) are \(0,1,4,9,16,17,25\). Subtracting
+twice any square residue from a square residue never gives
+\(10,11,20,21\) modulo \(32\). For either \(e\equiv6\) or
+\(e\equiv11\pmod {16}\) these are exactly the four residues in (6).
+To prove that every other class occurs, the table gives one pair satisfying
+(6) for each representative, with \(e=16\) representing zero.
+\begin{center}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{c|rrrrrrrrrrrrrr}
+\toprule
+\(e\)&1&2&3&4&5&7&8&9&10&12&13&14&15&16\\
+\midrule
+\(x\)&1&2&6&3&4&2&4&5&6&5&5&2&6&7\\
+\(y\)&1&1&4&1&2&3&1&2&3&1&5&4&2&3\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent Theorem 6 gives infinitely many occurrences of each listed value.\done
+
+\heading{6}{Formal verification}
+The companion file \lean{BeattySquares.lean} uses Lean 4.19.0 and
+\lean{Std}. It defines \(a_n\) by the integer square root of \(2n^2\) and
+proves the bounding inequalities. It proves that the minimum in (1) is
+attained and no square lies closer. The main declarations in namespace
+\lean{Beatty} are \lean{stephan}, \lean{far\_iff}, \lean{excess\_iff\_orbit},
+\lean{sharp\_iff}, \lean{occurs\_iff} and \lean{residue\_iff}.
+
+\par\medskip
+\noindent{\bfseries\color{ink}References}\par
+{\small
+\refitem{1}{OEIS Foundation Inc., \textit{The On-Line Encyclopedia of Integer Sequences},
+A001952. Comment by R. Stephan, 14 September 2013. \texttt{https://oeis.org/A001952}}
+\refitem{2}{OEIS Foundation Inc., \textit{The On-Line Encyclopedia of Integer Sequences},
+A001951. Comment by R. Stephan, 14 September 2013. \texttt{https://oeis.org/A001951}}
+\refitem{3}{S. Fried, Proofs of Ten Conjectures From the OEIS, \textit{J. Integer Seq.}
+\textbf{29} (2026), Article 26.1.8, \S2.2, Theorem 3 and Remark 4.\newline
+\texttt{https://cs.uwaterloo.ca/journals/JIS/VOL29/Fried/fried21.pdf}}
+}
+\end{document}
