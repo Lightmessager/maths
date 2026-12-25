@@ -1,6 +1,8 @@
 # Triangular numbers far from squares
 
-This folder contains an unsigned English preprint, its LaTeX source, a self-contained
+By [Lightmessager](https://github.com/Lightmessager)
+
+This folder contains the English preprint, its LaTeX source, a self-contained
 Lean proof, the axiom report and an optional independent numerical check.
 The preprint was prepared with AI assistance. It has not been submitted for
 publication or peer review.

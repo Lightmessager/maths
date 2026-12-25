@@ -2,6 +2,10 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[total={154mm,236mm},top=30mm,headheight=15pt,headsep=12pt,footskip=27pt]{geometry}
 \usepackage{amsmath,amssymb,booktabs,fancyhdr,xcolor}
+\author{Lightmessager}
+\makeatletter
+\newcommand{\printauthor}{\@author}
+\makeatother
 \definecolor{ink}{HTML}{16283C}
 \definecolor{accent}{HTML}{115D64}
 \definecolor{quiet}{HTML}{506174}
@@ -36,7 +40,9 @@
 \noindent{\fontsize{22}{26}\selectfont\bfseries\color{ink}Triangular numbers far from squares\par}
 \vspace{3pt}
 \noindent{\large\color{quiet}A distance criterion for the Beatty sequence of \(2+\sqrt{2}\)}\par
-\vspace{9pt}
+\vspace{6pt}
+\noindent{\bfseries\color{ink}\printauthor}\par
+\vspace{3pt}
 \noindent{\color{accent}\rule{\linewidth}{0.65pt}}\par
 \vspace{1pt}
 {\small\noindent\textbf{Abstract.}
